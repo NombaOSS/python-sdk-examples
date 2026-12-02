@@ -1,0 +1,32 @@
+[project]
+name = "payments-example"
+version = "0.0.0"
+description = "Virtual accounts, checkout, direct debit and payment methods, using the Nomba Python SDK"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "nomba>=0.1.0",
+    "fastapi>=0.120",
+    "uvicorn>=0.38",
+    "pydantic-settings>=2.11",
+]
+
+[dependency-groups]
+dev = ["mypy", "pytest", "httpx", "ruff"]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

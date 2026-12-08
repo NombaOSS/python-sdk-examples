@@ -12,6 +12,15 @@ router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 logger = get_logger("Webhook")
 
 
+def _sanitize_for_log(value: str) -> str:
+    return (
+        value.replace("\r", "\\r")
+        .replace("\n", "\\n")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
 # POST /v1/webhooks/nomba -- where Nomba delivers payout_success/payout_refund events.
 @router.post("/nomba")
 async def handle_payout_webhook(request: Request) -> object:
@@ -21,7 +30,7 @@ async def handle_payout_webhook(request: Request) -> object:
     body_text = raw_body.decode("utf-8")
 
     # Logged before verification too, so a rejected delivery still leaves a record of what was sent.
-    logger.info(f"payload: {body_text}")
+    logger.info(f"payload: {_sanitize_for_log(body_text)}")
 
     is_valid = verify_signature(
         raw_body, signature, timestamp, settings.nomba_webhook_secret
@@ -50,7 +59,7 @@ async def handle_collection_callback(request: Request) -> object:
     raw_body = await request.body()
     body_text = raw_body.decode("utf-8")
 
-    logger.info(f"collection callback payload: {body_text}")
+    logger.info(f"collection callback payload: {_sanitize_for_log(body_text)}")
 
     delivery_id = service.log_delivery(None, body_text, False)
 

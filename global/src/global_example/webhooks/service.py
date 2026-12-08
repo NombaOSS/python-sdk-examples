@@ -8,6 +8,12 @@ from global_example.logger import get_logger
 logger = get_logger("WebhookService")
 
 
+def _sanitize_for_log(value: Any) -> str:
+    if value is None:
+        return "None"
+    return str(value).replace("\r", "\\r").replace("\n", "\\n")
+
+
 # Logs every delivery -- valid or not -- as its own durable record, independent of whether it
 # matched a known payout. A future processor could read status = 'received' rows from here
 # instead of (or alongside) the inline handle_webhook_event call below.
@@ -69,14 +75,16 @@ def _upsert_from_payout_webhook(event: dict[str, Any], status: str) -> None:
 def handle_webhook_event(event: dict[str, Any]) -> None:
     event_type = event.get("event_type")
     transaction_id = event.get("data", {}).get("transaction", {}).get("transactionId")
+    safe_event_type = _sanitize_for_log(event_type)
+    safe_transaction_id = _sanitize_for_log(transaction_id)
     if event_type == "payout_success":
-        logger.info(f"{event_type} - {transaction_id}")
+        logger.info(f"{safe_event_type} - {safe_transaction_id}")
         _upsert_from_payout_webhook(event, "COMPLETED")
     elif event_type == "payout_refund":
-        logger.info(f"{event_type} - {transaction_id}")
+        logger.info(f"{safe_event_type} - {safe_transaction_id}")
         _upsert_from_payout_webhook(event, "REFUNDED")
     else:
-        logger.info(f"unhandled event_type: {event_type}")
+        logger.info(f"unhandled event_type: {safe_event_type}")
 
 
 # The SDK documents no signature scheme for initiate_inflow's per-call callback_url (unlike the
@@ -94,8 +102,9 @@ def handle_collection_callback(raw_body: str) -> None:
 
     reference = payload.get("transactionReference") or payload.get("transactionId")
     if not reference:
+        safe_raw_body = _sanitize_for_log(raw_body)
         logger.info(
-            f"collection callback had no transactionReference/transactionId: {raw_body}"
+            f"collection callback had no transactionReference/transactionId: {safe_raw_body}"
         )
         return
 

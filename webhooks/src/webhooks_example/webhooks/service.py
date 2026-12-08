@@ -8,6 +8,12 @@ from webhooks_example.nomba_client import client
 logger = get_logger("WebhookService")
 
 
+def _sanitize_for_log(value: Any) -> str:
+    if value is None:
+        return ""
+    return str(value).replace("\r", " ").replace("\n", " ")
+
+
 # hook_request_id comes from client.webhooks.event_logs() -- each log entry carries the id to repush.
 def repush_event(hook_request_id: str) -> None:
     client.webhooks.repush(hook_request_id)
@@ -115,11 +121,13 @@ def _upsert_from_webhook(event: dict[str, Any], status: str) -> None:
 def handle_webhook_event(event: dict[str, Any]) -> None:
     event_type = event.get("event_type")
     transaction_id = event.get("data", {}).get("transaction", {}).get("transactionId")
+    safe_event_type = _sanitize_for_log(event_type)
+    safe_transaction_id = _sanitize_for_log(transaction_id)
     if event_type in ("payment_success", "payout_success"):
-        logger.info(f"{event_type} - {transaction_id}")
+        logger.info(f"{safe_event_type} - {safe_transaction_id}")
         _upsert_from_webhook(event, "success")
     elif event_type in ("payment_failed", "payout_refund"):
-        logger.warning(f"{event_type} - {transaction_id}")
+        logger.warning(f"{safe_event_type} - {safe_transaction_id}")
         _upsert_from_webhook(event, "failed")
     else:
-        logger.info(f"unhandled event_type: {event_type}")
+        logger.info(f"unhandled event_type: {safe_event_type}")

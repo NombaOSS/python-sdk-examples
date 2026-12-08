@@ -20,9 +20,10 @@ async def handle_webhook(request: Request) -> object:
     timestamp = request.headers.get("nomba-timestamp", "")
     raw_body = await request.body()
     body_text = raw_body.decode("utf-8")
+    safe_body_text = body_text.replace("\r", "\\r").replace("\n", "\\n")
 
     # Logged before verification too, so a rejected delivery still leaves a record of what was sent.
-    logger.info(f"payload: {body_text}")
+    logger.info(f"payload: {safe_body_text}")
 
     is_valid = verify_signature(
         raw_body, signature, timestamp, settings.nomba_webhook_secret

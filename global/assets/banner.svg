@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="global. A Python example for Nomba global collections and global payout. Run: uv run python -m global_example.main">
+  <title>global. A Python example for Nomba global collections and global payout. Run: uv run python -m global_example.main</title>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect x="7.5" y="7.5" width="1.2" height="1.2" fill="#1A1A1A" fill-opacity="0.16"/>
+    </pattern>
+    <linearGradient id="panelFade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000000" stop-opacity="1"/>
+      <stop offset="0.22" stop-color="#FFFFFF" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="panelMask">
+      <rect x="820" y="0" width="460" height="320" fill="url(#panelFade)"/>
+    </mask>
+  </defs>
+
+  <!-- base -->
+  <rect width="1280" height="320" fill="#FFCC00"/>
+
+  <!-- faint oversized watermark glyph, like the reference banner's background mark -->
+  <g opacity="0.08" fill="#1A1A1A">
+    <circle cx="1480" cy="160" r="430"/>
+  </g>
+
+  <rect width="1280" height="320" fill="url(#dots)"/>
+
+  <!-- right-hand code panel, faded into the yellow background on its left edge -->
+  <g mask="url(#panelMask)">
+    <rect x="820" y="0" width="460" height="320" fill="#1A1A1A"/>
+  </g>
+  <g transform="translate(962,42)" font-family="SFMono-Regular, Consolas, Menlo, monospace" font-size="14">
+    <text y="0"><tspan fill="#F2B400">from</tspan><tspan fill="#E8E6DF"> nomba import Nomba</tspan></text>
+    <text y="24" fill="#9FE6B0">nomba = Nomba(...)</text>
+    <text y="62" fill="#6B6B66"># POST /v1/global-payout/transfer</text>
+    <text y="92"><tspan fill="#F2B400">result</tspan><tspan fill="#E8E6DF"> = nomba.global_payout</tspan></text>
+    <text y="116" fill="#9FC4FF">  .authorize_transfer(</text>
+    <text y="140" fill="#E8E6DF">    amount, source_currency,</text>
+    <text y="164" fill="#E8E6DF">    destination_currency,</text>
+    <text y="198" fill="#E8E6DF">    receiver_name,</text>
+    <text y="232" fill="#6B6B66"># settles via webhook</text>
+    <text y="256" fill="#E8E6DF">  )</text>
+  </g>
+
+  <!-- card glyph: a payment card with a chip -->
+  <g transform="translate(37,30)">
+    <rect x="0" y="0" width="46" height="32" rx="5" fill="none" stroke="#1A1A1A" stroke-width="3"/>
+    <rect x="0" y="8" width="46" height="6" fill="#1A1A1A"/>
+    <rect x="6" y="20" width="12" height="6" rx="1.5" fill="#1A1A1A"/>
+  </g>
+
+  <!-- wordmark -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="56" y="148" font-size="56" font-weight="700" fill="#1A1A1A">global</text>
+    <text x="57" y="186" font-size="19" fill="#1A1A1A" fill-opacity="0.72">Python example for the Nomba SDK: global collections</text>
+    <text x="57" y="212" font-size="19" fill="#1A1A1A" fill-opacity="0.72">and global payout.</text>
+  </g>
+
+  <!-- run command pill -->
+  <rect x="56.5" y="244.5" width="430" height="47" rx="10" fill="#1A1A1A" stroke="#1A1A1A"/>
+  <text x="76" y="273" font-family="SFMono-Regular, Consolas, Menlo, monospace" font-size="16" fill="#A0A09C">$</text>
+  <text x="94" y="273" font-family="SFMono-Regular, Consolas, Menlo, monospace" font-size="16" fill="#F0F0ED">uv run python -m global_example.main</text>
+</svg>

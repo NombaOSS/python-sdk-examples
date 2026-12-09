@@ -1,3 +1,5 @@
+![global](assets/banner.svg)
+
 # global
 
 A small FastAPI server for exercising the [`nomba`](https://developer.nomba.com)
@@ -64,6 +66,29 @@ src/global_example/
    ```bash
    uv run python -m global_example.main
    ```
+
+On boot the server prints every registered route:
+
+```
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap] Server is running on port 43905
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap] Available routes:
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   GET /v1/global-collections/providers
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   POST /v1/global-collections/inflows
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   GET /v1/global-collections/transactions/{transaction_id}
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   GET /v1/global-payout/accounts
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   GET /v1/global-payout/accounts/{account_id}
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   GET /v1/global-payout/sandbox/accounts
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   GET /v1/global-payout/sandbox/accounts/{account_id}
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   GET /v1/global-payout/exchange-rates
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   POST /v1/global-payout/convert
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   GET /v1/global-payout/institution-providers
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   GET /v1/global-payout/payment-methods
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   POST /v1/global-payout/transfer
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   POST /v1/global-payout/exchange
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   GET /v1/global-payout/transactions/{transaction_id}
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   POST /v1/webhooks/nomba
+[ExampleServer] 12345  - 11/26/2026, 12:00:00 PM     LOG [Bootstrap]   POST /v1/webhooks/global-collections
+```
 
 Note the default `PORT` (`43905`) differs from the other three examples'
 (`43902`/`43903`/`43904`), so you can run all four side by side without a
@@ -349,6 +374,25 @@ src/global_example/
 Each domain follows a **router → service** split: routers only know about
 the HTTP request/response, services only know about the Nomba SDK and the
 database.
+
+## Logging
+
+Console output is formatted to look like NestJS's default logger (colored
+level, pid, timestamp, `[Context]` tag) via the small, dependency-free
+`get_logger` helper in
+[`src/global_example/logger.py`](src/global_example/logger.py), built on
+stdlib `logging` — no logging framework dependency.
+
+Two more things get logged automatically:
+
+- **Every request's timing**, via
+  [`src/global_example/request_logger.py`](src/global_example/request_logger.py),
+  mounted as middleware ahead of every route including the webhook/callback
+  ones: `METHOD path statusCode durationMs` once the response finishes.
+- **The raw webhook/callback payload**, logged by both handlers in
+  [`src/global_example/webhooks/router.py`](src/global_example/webhooks/router.py)
+  before any processing (signature check included), so a rejected or
+  malformed delivery still leaves a record of what was sent.
 
 ## Troubleshooting
 

@@ -1,3 +1,5 @@
+![python-sdk-examples](assets/banner.svg)
+
 # Nomba Python SDK examples
 
 Example server-side Python apps that show how to integrate with [Nomba](https://nomba.com) using the official [Nomba Python SDK](https://github.com/NombaOSS/nomba-python-sdk) (`nomba` on PyPI).
